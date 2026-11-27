@@ -45,3 +45,5 @@ a:focus-visible,button:focus-visible,canvas:focus-visible{outline:3px solid #256
 @media(max-width:899px){.hero{height:auto;min-height:0;display:block}#c-hero{position:relative;display:block;height:auto;aspect-ratio:4/3;max-height:46svh}.hc{padding-top:8px;padding-bottom:12px}h1{font-size:clamp(44px,13vw,72px)}.cg{grid-template-columns:1fr}.fl{grid-template-columns:1fr}.sec{padding:64px 0}.facts{flex-direction:column;gap:8px}.pad{display:flex}}
 @media(max-width:640px){nav a:not(.cta){display:none}.logo span{display:none}.facts li:nth-child(n+2){display:none}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+
+.endp{margin:12px 0 0;font-size:19px;color:#3a2f22}

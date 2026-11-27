@@ -67,30 +67,7 @@ function makeCrab(shellColor = 0xe2553a) {
   return g;
 }
 
-/* ---------- crew and jar-head ---------- */
-const CREW = [
-  { id: 'pilot', name: 'The Pilot', desc: 'Keeps the crab steady and the crew alive. Goggles stay on at all times.', coat: 0x2f7fb8, skin: 0xe8b98a },
-  { id: 'gunner', name: 'The Gunner', desc: 'Loves a loud cannon and a clean shot. Slightly deaf, completely cheerful.', coat: 0xc0392b, skin: 0xb9855c },
-  { id: 'scout', name: 'The Scout', desc: 'Hops off the crab to explore caves and outposts, then comes back with stories.', coat: 0x3f8f5a, skin: 0xf0c9a3 },
-  { id: 'tinkerer', name: 'The Tinkerer', desc: 'Bolts spikes onto the legs and never stops talking about torpedoes.', coat: 0x8e5bd1, skin: 0x8d5a3b },
-];
-function makeCrew(sp) {
-  const g = new THREE.Group();
-  const body = M(new THREE.CapsuleGeometry(0.5, 0.75, 6, 14), sp.coat, 0.05); at(body, 0, 1.1, 0); g.add(body);
-  const belt = M(new THREE.TorusGeometry(0.5, 0.07, 8, 20), 0x4a2f1c, 0.1); belt.rotation.x = Math.PI / 2; at(belt, 0, 0.95, 0); g.add(belt);
-  const head = M(new THREE.SphereGeometry(0.52, 20, 16), sp.skin, 0.05); at(head, 0, 2.2, 0); g.add(head);
-  [-1, 1].forEach((s) => {
-    g.add(at(M(new THREE.SphereGeometry(0.07, 8, 8), INK, 0), s * 0.18, 2.2, 0.47));
-    g.add(at(M(new THREE.CapsuleGeometry(0.14, 0.5, 4, 8), sp.coat, 0.08), s * 0.68, 1.25, 0.05));
-    g.add(at(M(new THREE.SphereGeometry(0.2, 10, 8), 0x3a2a1e, 0.08), s * 0.26, 0.15, 0.12));
-  });
-  const goggle = (y, z, r = 0.17) => [-1, 1].forEach((s) => { const t = M(new THREE.TorusGeometry(r, 0.05, 8, 16), 0x2b2b33, 0.1); at(t, s * 0.2, y, z); g.add(t); g.add(at(M(new THREE.CircleGeometry(r * 0.9, 14), 0x9fe3ff, 0), s * 0.2, y, z)); });
-  if (sp.id === 'pilot') { goggle(2.5, 0.4); const cap = M(new THREE.SphereGeometry(0.56, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), 0x7a4a2a, 0.04); at(cap, 0, 2.28, 0); g.add(cap); }
-  if (sp.id === 'gunner') { const b = M(new THREE.SphereGeometry(0.56, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2.2), 0xfff3d6, 0.04); at(b, 0, 2.3, 0); g.add(b); const k = M(new THREE.SphereGeometry(0.13, 8, 8), 0xfff3d6, 0.06); at(k, 0.45, 2.3, -0.3); g.add(k); g.add(at(M(new THREE.SphereGeometry(0.3, 12, 10), 0x2b2b33, 0.06), 0.9, 1.0, 0.45)); }
-  if (sp.id === 'scout') { g.add(at(M(new THREE.CylinderGeometry(0.95, 0.95, 0.06, 20), 0xc9a15a, 0.06), 0, 2.55, 0)); g.add(at(M(new THREE.ConeGeometry(0.5, 0.65, 16), 0xc9a15a, 0.05), 0, 2.9, 0)); const sg = M(new THREE.CylinderGeometry(0.09, 0.12, 0.8, 10), 0x9b6b3f, 0.08); sg.rotation.x = Math.PI / 2.5; at(sg, 0.8, 1.2, 0.5); g.add(sg); }
-  if (sp.id === 'tinkerer') { goggle(2.3, 0.42, 0.22); [-1, 0, 1].forEach((i) => g.add(at(M(new THREE.SphereGeometry(0.2, 10, 8), 0x2b1a12, 0.05), i * 0.28, 2.7, -0.05))); const w = M(new THREE.BoxGeometry(0.16, 1.1, 0.12), 0x9aa4ab, 0.08); at(w, -0.2, 1.3, -0.62); w.rotation.z = 0.5; g.add(w); }
-  return g;
-}
+/* ---------- targets ---------- */
 function makeJar() {
   const g = new THREE.Group();
   const jar = M(new THREE.LatheGeometry([[0, 0], [0.5, 0.1], [0.75, 0.7], [0.55, 1.25], [0.32, 1.4], [0.4, 1.55], [0.32, 1.7], [0, 1.7]].map((p) => new THREE.Vector2(p[0], p[1])), 18), 0xd9b77e, 0.05);
@@ -152,20 +129,30 @@ try {
     if (!reduce) hm.forEach((m) => { m.position.z -= dt * 3.5; if (m.position.z < -30) m.position.z = 60; });
   };
 
-  /* crew */
-  const cs = stage($('#c-crew'), 34); cs.camera.position.set(0, 2.4, 6.2); cs.camera.lookAt(0, 1.6, 0);
-  cs.scene.add(at(M(new THREE.CylinderGeometry(1.5, 1.7, 0.25, 32), 0xd6a860, 0.03), 0, -0.1, 0));
-  const csState = { yaw: 0.3, vel: 0 }; drag($('#c-crew'), csState);
-  let cur = null; const tabs = $('#tabs');
+  /* views of the crab */
+  const cs = stage($('#c-crew'), 36);
+  cs.scene.add(at(M(new THREE.CylinderGeometry(4.2, 4.5, 0.25, 40), 0xd6a860, 0.02), 0, -0.1, 0));
+  const vc = makeCrab(); cs.scene.add(vc);
+  const VIEWS = [
+    { n: 'Cannons', d: 'Black powder cannons line the deck, ready for whatever the sand throws at you.', p: [2.4, 3.8, 6.2], l: [0, 2.2, 0.4] },
+    { n: 'Legs', d: 'Upgrade the legs with spiked armor, and the crab gets as tough to meet as it is to ride.', p: [7, 1.4, 4], l: [1.4, 0.9, 0] },
+    { n: 'Torpedoes', d: 'Guided torpedoes join the crab\'s arsenal as an upgrade.', p: [-7, 3, -5.5], l: [0, 1.5, -0.4] },
+    { n: 'Maps', d: 'Treasure maps send you across the dust seas. Privateers follow them for the loot.', p: [0.1, 10, 3.2], l: [0, 1.2, 0] },
+  ];
+  const tabs = $('#tabs'), cam = { p: new THREE.Vector3(...VIEWS[0].p), l: new THREE.Vector3(...VIEWS[0].l) }, tgt = { p: cam.p.clone(), l: cam.l.clone() };
   function pick(i) {
-    if (cur) cs.scene.remove(cur); cur = makeCrew(CREW[i]); cs.scene.add(cur);
-    $('#cn').textContent = CREW[i].name; $('#cd').textContent = CREW[i].desc;
+    tgt.p.set(...VIEWS[i].p); tgt.l.set(...VIEWS[i].l);
+    $('#cn').textContent = VIEWS[i].n; $('#cd').textContent = VIEWS[i].d;
     [...tabs.children].forEach((b, j) => b.setAttribute('aria-selected', j === i));
-    if (gs && !reduce) gs.from(cur.scale, { x: 0.6, y: 0.6, z: 0.6, duration: 0.4, ease: 'back.out(2)' });
   }
-  CREW.forEach((c, i) => { const b = document.createElement('button'); b.type = 'button'; b.role = 'tab'; b.textContent = c.name.replace('The ', ''); b.onclick = () => pick(i); tabs.appendChild(b); });
+  VIEWS.forEach((v, i) => { const b = document.createElement('button'); b.type = 'button'; b.role = 'tab'; b.textContent = v.n; b.onclick = () => pick(i); tabs.appendChild(b); });
   pick(0);
-  cs.tick = (dt, t) => { csState.vel *= 0.94; csState.yaw += Math.abs(csState.vel) > 0.0005 ? csState.vel : (reduce ? 0 : dt * 0.5); cur.rotation.y = csState.yaw; cur.position.y = reduce ? 0 : Math.sin(t * 2) * 0.04; };
+  const vs = { yaw: 0, vel: 0 }; drag($('#c-crew'), vs);
+  cs.tick = (dt, t) => {
+    vs.vel *= 0.94; vs.yaw += vs.vel; vc.rotation.y = vs.yaw; vc.userData.update(reduce ? 0 : t, 0.5);
+    const k = reduce ? 1 : Math.min(1, dt * 4); cam.p.lerp(tgt.p, k); cam.l.lerp(tgt.l, k);
+    cs.camera.position.copy(cam.p); cs.camera.lookAt(cam.l);
+  };
 
   /* paint */
   const ps = stage($('#c-paint'), 40); ps.camera.position.set(6.5, 3.6, 9); ps.camera.lookAt(0, 1.4, 0);
@@ -189,7 +176,7 @@ try {
   const hud = { sc: $('#sc'), hp: $('#hp'), tm: $('#tm') }, ov = $('#ov');
   const clear = () => { enemies.concat(balls).forEach((o) => gst.scene.remove(o.m)); enemies.length = balls.length = 0; };
   function start() { clear(); score = 0; hp = 3; time = 40; spawn = 0; cool = 0; crab.position.x = 0; run = true; ov.hidden = true; paintHud(); gc.focus({ preventScroll: true }); }
-  function end(msg) { run = false; $('#ot').textContent = msg; $('#op').textContent = 'You smashed ' + score + ' jars. The free demo has the first level of the real thing.'; $('#go').textContent = 'Play again'; ov.hidden = false; }
+  function end(msg) { run = false; $('#ot').textContent = msg; $('#op').textContent = 'You hit ' + score + ' targets. The free demo has the intro level of the real thing.'; $('#go').textContent = 'Play again'; ov.hidden = false; }
   function paintHud() { hud.sc.textContent = score; hud.hp.textContent = hp; hud.tm.textContent = Math.ceil(time); }
   function fire() { if (!run || cool > 0) return; cool = 0.32; const m = M(new THREE.SphereGeometry(0.3, 10, 8), 0x2b2b33, 0.1); m.position.set(crab.position.x, 2.2, 1.6); gst.scene.add(m); balls.push({ m }); }
   $('#go').onclick = start;
