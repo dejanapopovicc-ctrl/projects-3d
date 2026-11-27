@@ -7,14 +7,10 @@ const INK = 0x14212b;
 const gs = window.gsap, ST = window.ScrollTrigger;
 if (gs && ST) gs.registerPlugin(ST);
 if (window.Lenis && gs && ST && !reduce) {
-  const lenis = new window.Lenis({ lerp: 0.1 });
+  const lenis = new window.Lenis({ lerp: 0.2, wheelMultiplier: 1 });
   lenis.on('scroll', ST.update);
   gs.ticker.add((t) => lenis.raf(t * 1000));
   gs.ticker.lagSmoothing(0);
-}
-if (gs && ST && !reduce) {
-  gs.utils.toArray('.sec h2, .lead, .fl li, .cg > *').forEach((el) =>
-    gs.from(el, { y: 28, opacity: 0, duration: 0.5, ease: 'power2.out', scrollTrigger: { trigger: el, start: 'top 90%', once: true } }));
 }
 
 /* ---------- toon look ---------- */
@@ -161,7 +157,7 @@ try {
     const k = 1 + hs.zoom * 0.5; h.camera.position.set(0.5 * k, (3.4 + hs.zoom * 1.5) * 1, 10.5 * k); h.camera.lookAt(0, 1.5, 0);
     if (!reduce) hm.forEach((m) => { m.position.z -= dt * 3.5; if (m.position.z < -30) m.position.z = 60; });
   };
-  if (gs && ST && !reduce) gs.to(hs, { rot: 2.4, zoom: 1, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
+  if (gs && ST && !reduce) gs.to(hs, { rot: 1.2, zoom: 0.4, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: 0.4 } });
 
   /* crew */
   const cs = stage($('#c-crew'), 34); cs.camera.position.set(0, 2.4, 6.2); cs.camera.lookAt(0, 1.6, 0);
