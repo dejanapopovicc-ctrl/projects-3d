@@ -78,9 +78,9 @@ function lamp(x, lx, ly) {
   x.fillStyle = LAMP; x.globalAlpha = 0.95; x.beginPath(); x.arc(lx, ly, 5, 0, 6.3); x.fill();
   x.globalAlpha = 0.3; x.beginPath(); x.arc(lx, ly, 12, 0, 6.3); x.fill(); x.globalAlpha = 1;
 }
-function pointer(canvas, st) {
+function pointer(canvas, st, lift = 0) {
   const p = { x: null, y: null, nx: 0.5 };
-  const mv = (e) => { const b = canvas.getBoundingClientRect(); p.x = e.clientX - b.left; p.y = e.clientY - b.top; p.nx = p.x / b.width; };
+  const mv = (e) => { const b = canvas.getBoundingClientRect(); p.x = e.clientX - b.left; p.y = e.clientY - b.top - (e.pointerType === 'touch' ? lift : 0); p.nx = p.x / b.width; };
   canvas.addEventListener('pointermove', mv); canvas.addEventListener('pointerdown', mv);
   canvas.addEventListener('pointerleave', () => { p.x = null; });
   return p;
@@ -109,18 +109,18 @@ hero.draw = (dt, t) => {
 const hc = $('#c-hunt'); let items = [], run = false, found = 0, left = 50, lx = 0, ly = 0, over = false;
 const keys = {};
 const hunt = stage(hc, (st) => { makeCave(st, 23); lx = lx || st.w / 2; ly = ly || st.h / 2; if (!run) placeGlyphs(st); });
-const gp = pointer(hc, hunt);
+const gp = pointer(hc, hunt, 64);
 function placeGlyphs(st) {
   const r = rng(Math.floor(Math.random() * 99999) + 1), m = 50;
   items = Array.from({ length: 7 }, (_, i) => ({ x: m + r() * (st.w - 2 * m), y: m + r() * (st.h - 2 * m), t: i, hold: 0, on: false, s: 20 }));
 }
 function hud() { $('#fd').textContent = found; $('#tm').textContent = Math.ceil(left); }
 function finish(win) {
-  run = false; $('#ot').textContent = win ? 'You found the way' : 'The light went out';
+  run = false; hc.classList.remove('playing'); $('#ot').textContent = win ? 'You found the way' : 'The light went out';
   $('#op').textContent = win ? 'All seven carvings found with ' + Math.ceil(left) + ' seconds to spare. The real caverns are far bigger.' : 'You found ' + found + ' of 7. The dark is patient, so try again.';
   $('#go').textContent = 'Go again'; $('#ov').hidden = false;
 }
-$('#go').onclick = () => { placeGlyphs(hunt); found = 0; left = 50; run = true; $('#ov').hidden = true; hud(); hc.focus({ preventScroll: true }); };
+$('#go').onclick = () => { placeGlyphs(hunt); found = 0; left = 50; run = true; hc.classList.add('playing'); $('#ov').hidden = true; hud(); hc.focus({ preventScroll: true }); };
 addEventListener('keydown', (e) => { if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key) && document.activeElement === hc) { keys[e.key] = 1; e.preventDefault(); } });
 addEventListener('keyup', (e) => { delete keys[e.key]; });
 hunt.draw = (dt, t) => {
@@ -132,7 +132,7 @@ hunt.draw = (dt, t) => {
   drawCave(hunt, t, lx / w);
   items.forEach((g) => {
     const d = Math.hypot(g.x - lx, g.y - ly);
-    if (run && !g.on) { if (d < 34) { g.hold += dt; if (g.hold > 0.45) { g.on = true; found++; hud(); if (gs() && !reduce) gs().fromTo('#fd', { scale: 1.8 }, { scale: 1, duration: 0.4, ease: 'back.out(3)' }); if (found === 7) finish(true); } } else g.hold = Math.max(0, g.hold - dt); }
+    if (run && !g.on) { if (d < 40) { g.hold += dt; if (g.hold > 0.45) { g.on = true; found++; hud(); if (gs() && !reduce) gs().fromTo('#fd', { scale: 1.8 }, { scale: 1, duration: 0.4, ease: 'back.out(3)' }); if (found === 7) finish(true); } } else g.hold = Math.max(0, g.hold - dt); }
     const vis = g.on ? 1 : Math.max(0, 1 - d / (r * 0.85)) * 0.55;
     glyph(x, g.t, g.x, g.y, g.s, g.on ? LAMP : GLOW, vis, g.on ? 3.4 : 2.4);
     if (!g.on && g.hold > 0) { x.strokeStyle = LAMP; x.lineWidth = 3; x.globalAlpha = 0.9; x.beginPath(); x.arc(g.x, g.y, 30, -1.57, -1.57 + 6.28 * (g.hold / 0.45)); x.stroke(); x.globalAlpha = 1; }
