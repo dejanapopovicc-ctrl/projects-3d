@@ -148,7 +148,7 @@ try {
   h.tick = (dt, t) => {
     hs.vel *= 0.94; if (Math.abs(hs.vel) > 0.0005) hs.yaw += hs.vel; else if (!reduce) hs.yaw += dt * 0.12;
     hc.rotation.y = hs.yaw + hs.rot; hc.userData.update(reduce ? 0 : t);
-    const k = 1 + hs.zoom * 0.5; h.camera.position.set(0.5 * k, (3.4 + hs.zoom * 1.5) * 1, 10.5 * k); h.camera.lookAt(0, 1.5, 0);
+    const k = (1 + hs.zoom * 0.5) * Math.max(1, 1.6 / h.aspect); h.camera.position.set(0.5 * k, (3.4 + hs.zoom * 1.5) * 1, 10.5 * k); h.camera.lookAt(0, 1.5, 0);
     if (!reduce) hm.forEach((m) => { m.position.z -= dt * 3.5; if (m.position.z < -30) m.position.z = 60; });
   };
 
