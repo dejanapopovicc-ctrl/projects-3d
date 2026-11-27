@@ -6,12 +6,6 @@ const INK = 0x14212b;
 /* ---------- smooth scroll (Lenis) + scroll animation (GSAP) ---------- */
 const gs = window.gsap, ST = window.ScrollTrigger;
 if (gs && ST) gs.registerPlugin(ST);
-if (window.Lenis && gs && ST && !reduce) {
-  const lenis = new window.Lenis({ lerp: 0.2, wheelMultiplier: 1 });
-  lenis.on('scroll', ST.update);
-  gs.ticker.add((t) => lenis.raf(t * 1000));
-  gs.ticker.lagSmoothing(0);
-}
 
 /* ---------- toon look ---------- */
 const grad = (() => { const t = new THREE.DataTexture(new Uint8Array([100, 175, 255]), 3, 1, THREE.RedFormat); t.minFilter = t.magFilter = THREE.NearestFilter; t.needsUpdate = true; return t; })();
@@ -157,7 +151,6 @@ try {
     const k = 1 + hs.zoom * 0.5; h.camera.position.set(0.5 * k, (3.4 + hs.zoom * 1.5) * 1, 10.5 * k); h.camera.lookAt(0, 1.5, 0);
     if (!reduce) hm.forEach((m) => { m.position.z -= dt * 3.5; if (m.position.z < -30) m.position.z = 60; });
   };
-  if (gs && ST && !reduce) gs.to(hs, { rot: 1.2, zoom: 0.4, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: 0.4 } });
 
   /* crew */
   const cs = stage($('#c-crew'), 34); cs.camera.position.set(0, 2.4, 6.2); cs.camera.lookAt(0, 1.6, 0);
