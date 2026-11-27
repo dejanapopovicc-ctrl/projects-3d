@@ -30,12 +30,12 @@ let last = performance.now();
 function ridge(r, n, lo, hi) { return Array.from({ length: n }, () => lo + r() * (hi - lo)); }
 function makeCave(st, seed) {
   const r = rng(seed), n = Math.ceil(st.w / 38) + 6;
-  st.layers = [0, 1, 2].map((i) => ({ top: ridge(r, n, 0.04 + i * 0.03, 0.2 + i * 0.07), bot: ridge(r, n, 0.04 + i * 0.03, 0.16 + i * 0.06), c: ['#0a1218', '#101c26', '#18283a'][i] }));
+  st.layers = [0, 1, 2].map((i) => ({ top: ridge(r, n, 0.04 + i * 0.03, 0.2 + i * 0.07), bot: ridge(r, n, 0.04 + i * 0.03, 0.16 + i * 0.06), c: ['#12212c', '#1a2f40', '#264460'][i] }));
   st.spores = Array.from({ length: 36 }, () => ({ x: r() * st.w, y: r() * st.h, s: 0.6 + r() * 1.8, p: r() * 6 }));
 }
 function drawCave(st, t, px) {
   const { x, w, h } = st;
-  const bg = x.createLinearGradient(0, 0, 0, h); bg.addColorStop(0, '#0b1620'); bg.addColorStop(1, '#0d1d27');
+  const bg = x.createLinearGradient(0, 0, 0, h); bg.addColorStop(0, '#12202c'); bg.addColorStop(1, '#16303a');
   x.fillStyle = bg; x.fillRect(0, 0, w, h);
   st.layers.forEach((L, i) => {
     const ox = (px - 0.5) * 36 * (i + 1) - 20, step = 38, k = i + 1;
@@ -71,9 +71,9 @@ function darkness(st, lx, ly, r) {
   const warm = x.createRadialGradient(lx, ly, 0, lx, ly, r); warm.addColorStop(0, 'rgba(255,179,71,.16)'); warm.addColorStop(1, 'rgba(255,179,71,0)');
   x.fillStyle = warm; x.fillRect(0, 0, w, h);
   const g = x.createRadialGradient(lx, ly, r * 0.12, lx, ly, r);
-  g.addColorStop(0, 'rgba(4,6,9,0)'); g.addColorStop(0.55, 'rgba(4,6,9,.6)'); g.addColorStop(1, 'rgba(4,6,9,.97)');
+  g.addColorStop(0, 'rgba(4,6,9,0)'); g.addColorStop(0.55, 'rgba(4,6,9,.5)'); g.addColorStop(1, 'rgba(4,6,9,.93)');
   x.fillStyle = g; x.fillRect(0, 0, w, h);
-  x.fillStyle = 'rgba(4,6,9,.97)';
+  x.fillStyle = 'rgba(4,6,9,.93)';
   x.fillRect(0, 0, w, Math.max(0, ly - r)); x.fillRect(0, ly + r, w, h); x.fillRect(0, ly - r, Math.max(0, lx - r), r * 2); x.fillRect(lx + r, ly - r, w, r * 2);
 }
 function lamp(x, lx, ly) {
@@ -101,7 +101,7 @@ hero.draw = (dt, t) => {
   const tx = hp.x != null ? hp.x : w * (wide ? 0.72 : 0.5) + (reduce ? 0 : Math.sin(t * 0.5) * w * 0.16);
   const ty = hp.y != null ? hp.y : h * 0.45 + (reduce ? 0 : Math.cos(t * 0.35) * h * 0.14);
   hero.lx += (tx - hero.lx) * 0.12; hero.ly += (ty - hero.ly) * 0.12;
-  const r = Math.min(w, h * 1.4) * 0.42;
+  const r = Math.min(w, h * 1.4) * 0.56;
   drawCave(hero, t, hp.x != null ? hp.nx : 0.5 + (reduce ? 0 : Math.sin(t * 0.5) * 0.15));
   hg.forEach((g) => { const d = Math.hypot(g.x - hero.lx, g.y - hero.ly); glyph(x, g.t, g.x, g.y, g.s, GLOW, Math.max(0, 1 - d / (r * 0.95)) * 0.9); });
   darkness(hero, hero.lx, hero.ly, r); lamp(x, hero.lx, hero.ly);
