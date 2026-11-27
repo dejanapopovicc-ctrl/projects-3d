@@ -71,10 +71,8 @@ function darkness(st, lx, ly, r) {
   const warm = x.createRadialGradient(lx, ly, 0, lx, ly, r); warm.addColorStop(0, 'rgba(255,179,71,.16)'); warm.addColorStop(1, 'rgba(255,179,71,0)');
   x.fillStyle = warm; x.fillRect(0, 0, w, h);
   const g = x.createRadialGradient(lx, ly, r * 0.12, lx, ly, r);
-  g.addColorStop(0, 'rgba(4,6,9,0)'); g.addColorStop(0.55, 'rgba(4,6,9,.5)'); g.addColorStop(1, 'rgba(4,6,9,.93)');
+  g.addColorStop(0, 'rgba(4,6,9,0)'); g.addColorStop(0.55, 'rgba(4,6,9,.38)'); g.addColorStop(1, 'rgba(4,6,9,.93)');
   x.fillStyle = g; x.fillRect(0, 0, w, h);
-  x.fillStyle = 'rgba(4,6,9,.93)';
-  x.fillRect(0, 0, w, Math.max(0, ly - r)); x.fillRect(0, ly + r, w, h); x.fillRect(0, ly - r, Math.max(0, lx - r), r * 2); x.fillRect(lx + r, ly - r, w, r * 2);
 }
 function lamp(x, lx, ly) {
   x.fillStyle = LAMP; x.globalAlpha = 0.95; x.beginPath(); x.arc(lx, ly, 5, 0, 6.3); x.fill();
@@ -130,7 +128,7 @@ hunt.draw = (dt, t) => {
   if (Object.keys(keys).length) { lx += ((keys.ArrowRight || 0) - (keys.ArrowLeft || 0)) * 320 * dt; ly += ((keys.ArrowDown || 0) - (keys.ArrowUp || 0)) * 320 * dt; lx = Math.max(0, Math.min(w, lx)); ly = Math.max(0, Math.min(h, ly)); }
   else if (gp.x != null) { lx += (gp.x - lx) * 0.25; ly += (gp.y - ly) * 0.25; }
   if (run) { left -= dt; if (left <= 0) { left = 0; hud(); finish(false); } }
-  const r = run ? 54 + 120 * (left / 50) : 150;
+  const r = run ? 80 + 150 * (left / 50) : 220;
   drawCave(hunt, t, lx / w);
   items.forEach((g) => {
     const d = Math.hypot(g.x - lx, g.y - ly);
