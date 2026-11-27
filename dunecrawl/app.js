@@ -153,18 +153,18 @@ try {
   const h = stage($('#c-hero'), 38); h.scene.fog = new THREE.Fog(0xf3dfb7, 25, 90);
   const hm = ground(h.scene), hc = makeCrab(); h.scene.add(hc);
   const hs = { yaw: -0.6, vel: 0, rot: 0, zoom: 0 }; drag($('#c-hero'), hs);
-  h.onfit = () => { hc.position.x = h.aspect > 1.25 ? 2.8 : 0; hc.position.z = h.aspect > 1.25 ? 0 : -1.5; };
+  h.onfit = () => { hc.position.x = h.aspect > 1.25 ? 3.6 : 0; hc.position.z = h.aspect > 1.25 ? 0 : -1.5; };
   h.onfit();
   h.tick = (dt, t) => {
     hs.vel *= 0.94; if (Math.abs(hs.vel) > 0.0005) hs.yaw += hs.vel; else if (!reduce) hs.yaw += dt * 0.12;
     hc.rotation.y = hs.yaw + hs.rot; hc.userData.update(reduce ? 0 : t);
-    const k = 1 + hs.zoom * 0.5; h.camera.position.set(0.5 * k, (3.4 + hs.zoom * 1.5) * 1, 10.5 * k); h.camera.lookAt(hc.position.x * 0.6, 1.5, 0);
+    const k = 1 + hs.zoom * 0.5; h.camera.position.set(0.5 * k, (3.4 + hs.zoom * 1.5) * 1, 10.5 * k); h.camera.lookAt(0, 1.5, 0);
     if (!reduce) hm.forEach((m) => { m.position.z -= dt * 3.5; if (m.position.z < -30) m.position.z = 60; });
   };
   if (gs && ST && !reduce) gs.to(hs, { rot: 2.4, zoom: 1, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
 
   /* crew */
-  const cs = stage($('#c-crew'), 34); cs.camera.position.set(0, 2.6, 8.2); cs.camera.lookAt(0, 1.7, 0);
+  const cs = stage($('#c-crew'), 34); cs.camera.position.set(0, 2.4, 6.2); cs.camera.lookAt(0, 1.6, 0);
   cs.scene.add(at(M(new THREE.CylinderGeometry(1.5, 1.7, 0.25, 32), 0xd6a860, 0.03), 0, -0.1, 0));
   const csState = { yaw: 0.3, vel: 0 }; drag($('#c-crew'), csState);
   let cur = null; const tabs = $('#tabs');
