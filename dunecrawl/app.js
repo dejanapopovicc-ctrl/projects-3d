@@ -143,12 +143,12 @@ try {
   const h = stage($('#c-hero'), 38); h.scene.fog = new THREE.Fog(0xf3dfb7, 25, 90);
   const hm = ground(h.scene), hc = makeCrab(); h.scene.add(hc);
   const hs = { yaw: -0.6, vel: 0, rot: 0, zoom: 0 }; drag($('#c-hero'), hs);
-  h.onfit = () => { hc.position.x = h.aspect > 1.25 ? 4.4 : 0; hc.position.z = h.aspect > 1.25 ? 0 : -1.5; };
+  h.onfit = () => { const wide = innerWidth >= 900; hc.position.x = wide ? 4.4 : 0; hc.position.z = wide ? 0 : -1.5; };
   h.onfit();
   h.tick = (dt, t) => {
     hs.vel *= 0.94; if (Math.abs(hs.vel) > 0.0005) hs.yaw += hs.vel; else if (!reduce) hs.yaw += dt * 0.12;
     hc.rotation.y = hs.yaw + hs.rot; hc.userData.update(reduce ? 0 : t);
-    const k = (1 + hs.zoom * 0.5) * Math.max(1, 1.6 / h.aspect); h.camera.position.set(0.5 * k, (3.4 + hs.zoom * 1.5) * 1, 10.5 * k); h.camera.lookAt(0, 1.5, 0);
+    const k = (1 + hs.zoom * 0.5) * (innerWidth >= 900 ? 1 : 1.25); h.camera.position.set(0.5 * k, (3.4 + hs.zoom * 1.5) * 1, 10.5 * k); h.camera.lookAt(0, 1.5, 0);
     if (!reduce) hm.forEach((m) => { m.position.z -= dt * 3.5; if (m.position.z < -30) m.position.z = 60; });
   };
 
