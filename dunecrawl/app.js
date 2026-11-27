@@ -143,7 +143,7 @@ try {
   const h = stage($('#c-hero'), 38); h.scene.fog = new THREE.Fog(0xf3dfb7, 25, 90);
   const hm = ground(h.scene), hc = makeCrab(); h.scene.add(hc);
   const hs = { yaw: -0.6, vel: 0, rot: 0, zoom: 0 }; drag($('#c-hero'), hs);
-  h.onfit = () => { hc.position.x = h.aspect > 1.25 ? 3.6 : 0; hc.position.z = h.aspect > 1.25 ? 0 : -1.5; };
+  h.onfit = () => { hc.position.x = h.aspect > 1.25 ? 4.4 : 0; hc.position.z = h.aspect > 1.25 ? 0 : -1.5; };
   h.onfit();
   h.tick = (dt, t) => {
     hs.vel *= 0.94; if (Math.abs(hs.vel) > 0.0005) hs.yaw += hs.vel; else if (!reduce) hs.yaw += dt * 0.12;
