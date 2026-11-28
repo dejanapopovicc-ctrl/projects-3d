@@ -47,3 +47,6 @@ footer{padding:28px 0;color:var(--mut);font-size:14px;border-top:1px solid #1d2a
 @media(max-width:640px){nav a:not(.cta){display:none}.logo span{display:none}.cards{grid-template-columns:1fr}#c-hunt{aspect-ratio:4/5}}
 #c-hunt.playing{touch-action:none}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.snd{display:inline-flex;align-items:center;gap:7px;background:transparent;border:1px solid #2f4252;color:var(--bone);border-radius:999px;padding:6px 14px 6px 10px;font:700 14px Karla;cursor:pointer}
+.snd svg{width:20px;height:20px}.snd:hover{border-color:var(--glow)}.snd .x{display:none}.snd.off{color:var(--mut)}.snd.off .w{display:none}.snd.off .x{display:block}

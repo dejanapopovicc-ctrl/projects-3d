@@ -4,6 +4,93 @@ const GLOW = '#6fe6d8', LAMP = '#ffb347';
 const rng = (seed) => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const gs = () => window.gsap;
 
+
+/* ---- sound: all synthesised in the browser, no audio files ---- */
+const SND = (() => {
+  let ac, out, send, noise, humO, humG, drG, on = true;
+  try { on = localStorage.getItem('hk-snd') !== '0'; } catch (e) { /* storage blocked */ }
+  function init() {
+    if (ac) { if (ac.state === 'suspended') ac.resume(); return true; }
+    const C = window.AudioContext || window.webkitAudioContext; if (!C) return false;
+    ac = new C(); out = ac.createGain(); out.gain.value = on ? 0.85 : 0;
+    const comp = ac.createDynamicsCompressor(); out.connect(comp); comp.connect(ac.destination);
+    // cave echo: a delay that feeds back through a low-pass filter
+    const dl = ac.createDelay(1), fb = ac.createGain(), lp = ac.createBiquadFilter();
+    dl.delayTime.value = 0.27; fb.gain.value = 0.42; lp.type = 'lowpass'; lp.frequency.value = 1700;
+    send = ac.createGain(); send.gain.value = 1; send.connect(dl); dl.connect(lp); lp.connect(fb); fb.connect(dl); lp.connect(out);
+    noise = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate);
+    const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    return true;
+  }
+  const ready = () => on && init();
+  function tone(f, o = {}) {
+    if (!ready()) return;
+    const t0 = ac.currentTime + (o.t || 0), dur = o.dur || 0.6, v = o.vol == null ? 0.2 : o.vol;
+    const osc = ac.createOscillator(), g = ac.createGain();
+    osc.type = o.type || 'sine'; osc.frequency.setValueAtTime(f, t0);
+    if (o.to) osc.frequency.exponentialRampToValueAtTime(o.to, t0 + dur);
+    g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(v, t0 + (o.att || 0.01));
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    osc.connect(g); g.connect(out);
+    if (o.echo !== 0) { const e = ac.createGain(); e.gain.value = o.echo == null ? 0.5 : o.echo; g.connect(e); e.connect(send); }
+    osc.start(t0); osc.stop(t0 + dur + 0.05);
+  }
+  function hiss(o = {}) {
+    if (!ready()) return;
+    const t0 = ac.currentTime + (o.t || 0), dur = o.dur || 0.4, v = o.vol == null ? 0.1 : o.vol;
+    const src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+    src.buffer = noise; src.loop = true; f.type = o.type || 'bandpass'; f.Q.value = o.q || 1;
+    f.frequency.setValueAtTime(o.from || 2000, t0); f.frequency.exponentialRampToValueAtTime(o.to || o.from || 2000, t0 + dur);
+    g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(v, t0 + (o.att || 0.02)); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    src.connect(f); f.connect(g); g.connect(out);
+    if (o.echo) { const e = ac.createGain(); e.gain.value = o.echo; g.connect(e); e.connect(send); }
+    src.start(t0, Math.random()); src.stop(t0 + dur + 0.05);
+  }
+  const REGION = [
+    () => { tone(392, { dur: 2.4, vol: 0.2 }); tone(588, { dur: 1.6, vol: 0.06 }); tone(98, { dur: 0.5, vol: 0.3, echo: 0.2 }); },                       // Crossroads: stone bell and a footstep
+    () => { hiss({ from: 2600, to: 5200, q: 1.4, dur: 0.55, vol: 0.12 }); tone(523, { t: 0.1, dur: 0.5, vol: 0.1, type: 'triangle' }); tone(659, { t: 0.26, dur: 0.6, vol: 0.09, type: 'triangle' }); }, // Greenpath: leaves and soft plucks
+    () => { tone(170, { to: 560, dur: 0.32, vol: 0.26, echo: 0.2 }); tone(230, { t: 0.2, to: 700, dur: 0.3, vol: 0.18, echo: 0.2 }); hiss({ t: 0.5, from: 900, to: 300, dur: 0.15, vol: 0.12 }); }, // Fungal Wastes: bounce
+    () => { [1319, 1568, 1976, 2349, 1760].forEach((f, i) => { tone(f, { t: i * 0.09, dur: 1.5, vol: 0.09 }); tone(f * 2.76, { t: i * 0.09, dur: 0.5, vol: 0.025 }); }); }, // Crystal Peak: glass chimes
+    () => { tone(55, { dur: 2.2, vol: 0.32, att: 0.3, echo: 0.2 }); tone(82.4, { dur: 2, vol: 0.14, type: 'triangle', att: 0.4, echo: 0.2 }); for (let i = 0; i < 6; i++) hiss({ t: 0.25 + Math.random() * 1.2, type: 'highpass', from: 4200, dur: 0.035, vol: 0.08, att: 0.004 }); }, // Deepnest: drone and skittering
+    () => { hiss({ from: 6500, to: 3800, q: 0.7, dur: 1.7, vol: 0.09, att: 0.25 }); tone(196, { t: 0.15, dur: 3, vol: 0.24 }); tone(470, { t: 0.15, dur: 1.8, vol: 0.06 }); }, // City of Tears: rain and a toll
+  ];
+  return {
+    get on() { return on; },
+    unlock() { if (on) init(); },
+    toggle() {
+      on = !on; try { localStorage.setItem('hk-snd', on ? '1' : '0'); } catch (e) { /* ignore */ }
+      if (on && init()) { out.gain.setTargetAtTime(0.85, ac.currentTime, 0.05); tone(660, { dur: 0.25, vol: 0.12 }); }
+      else if (ac) { out.gain.setTargetAtTime(0, ac.currentTime, 0.05); this.drone(false); this.hold(0); }
+      return on;
+    },
+    region(i) { REGION[i] && REGION[i](); },
+    start() { hiss({ from: 500, to: 3200, q: 0.9, dur: 0.4, vol: 0.1 }); tone(330, { to: 660, dur: 0.5, vol: 0.14 }); this.drone(true); },
+    ping(near) { tone(700 + near * 500, { dur: 0.16, vol: 0.03 + near * 0.07, echo: 0.3 }); },
+    hold(p) {
+      if (!on || !ac) return;
+      if (!humO) {
+        humO = ac.createOscillator(); humG = ac.createGain(); humO.type = 'triangle'; humG.gain.value = 0;
+        humO.connect(humG); humG.connect(out); humO.start();
+      }
+      humO.frequency.setTargetAtTime(220 + 440 * p, ac.currentTime, 0.05); humG.gain.setTargetAtTime(p > 0 ? 0.05 + 0.06 * p : 0, ac.currentTime, 0.06);
+    },
+    found() { [523, 659, 784, 1047].forEach((f, i) => tone(f, { t: i * 0.07, dur: 0.7, vol: 0.12 })); tone(262, { dur: 0.6, vol: 0.12, echo: 0.2 }); },
+    win() { [392, 523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, { t: i * 0.11, dur: 1.5, vol: 0.12, echo: 0.7 })); tone(196, { dur: 2, vol: 0.14 }); },
+    lose() { tone(220, { to: 90, dur: 1.3, vol: 0.2, type: 'triangle' }); hiss({ type: 'lowpass', from: 900, to: 90, q: 0.7, dur: 0.9, vol: 0.14 }); },
+    drone(go) {
+      if (!ac) return;
+      if (go && on && !drG) {
+        drG = ac.createGain(); drG.gain.value = 0; drG.connect(out);
+        [55, 82.6, 110.5].forEach((f, i) => { const o = ac.createOscillator(); o.type = 'sine'; o.frequency.value = f; const g = ac.createGain(); g.gain.value = [0.5, 0.35, 0.15][i]; o.connect(g); g.connect(drG); o.start(); });
+        drG.gain.setTargetAtTime(0.07, ac.currentTime, 0.6);
+      } else if (!go && drG) { const d = drG; drG = null; d.gain.setTargetAtTime(0, ac.currentTime, 0.3); setTimeout(() => d.disconnect(), 2500); }
+    },
+  };
+})();
+const sbtn = $('#snd');
+function sndUi() { sbtn.setAttribute('aria-pressed', SND.on); sbtn.setAttribute('aria-label', SND.on ? 'Sound on. Turn off' : 'Sound off. Turn on'); sbtn.classList.toggle('off', !SND.on); }
+sbtn.onclick = () => { SND.toggle(); sndUi(); }; sndUi();
+
 /* ---- canvas helpers ---- */
 const stages = [];
 function stage(canvas, build) {
@@ -106,7 +193,7 @@ hero.draw = (dt, t) => {
 };
 
 /* ---- lantern hunt game ---- */
-const hc = $('#c-hunt'); let items = [], run = false, found = 0, left = 50, lx = 0, ly = 0, over = false;
+const hc = $('#c-hunt'); let pulse = 0, items = [], run = false, found = 0, left = 50, lx = 0, ly = 0, over = false;
 const keys = {};
 const hunt = stage(hc, (st) => { makeCave(st, 23); lx = lx || st.w / 2; ly = ly || st.h / 2; if (!run) placeGlyphs(st); });
 const gp = pointer(hc, hunt, 64);
@@ -116,11 +203,11 @@ function placeGlyphs(st) {
 }
 function hud() { $('#fd').textContent = found; $('#tm').textContent = Math.ceil(left); }
 function finish(win) {
-  run = false; hc.classList.remove('playing'); $('#ot').textContent = win ? 'You found the way' : 'The light went out';
+  run = false; SND.drone(false); SND.hold(0); win ? SND.win() : SND.lose(); hc.classList.remove('playing'); $('#ot').textContent = win ? 'You found the way' : 'The light went out';
   $('#op').textContent = win ? 'All seven carvings found with ' + Math.ceil(left) + ' seconds to spare. The real caverns are far bigger.' : 'You found ' + found + ' of 7. The dark is patient, so try again.';
   $('#go').textContent = 'Go again'; $('#ov').hidden = false;
 }
-$('#go').onclick = () => { placeGlyphs(hunt); found = 0; left = 50; run = true; hc.classList.add('playing'); $('#ov').hidden = true; hud(); hc.focus({ preventScroll: true }); };
+$('#go').onclick = () => { SND.unlock(); SND.start(); pulse = 0; placeGlyphs(hunt); found = 0; left = 50; run = true; hc.classList.add('playing'); $('#ov').hidden = true; hud(); hc.focus({ preventScroll: true }); };
 addEventListener('keydown', (e) => { if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key) && document.activeElement === hc) { keys[e.key] = 1; e.preventDefault(); } });
 addEventListener('keyup', (e) => { delete keys[e.key]; });
 hunt.draw = (dt, t) => {
@@ -132,11 +219,18 @@ hunt.draw = (dt, t) => {
   drawCave(hunt, t, lx / w);
   items.forEach((g) => {
     const d = Math.hypot(g.x - lx, g.y - ly);
-    if (run && !g.on) { if (d < 40) { g.hold += dt; if (g.hold > 0.45) { g.on = true; found++; hud(); if (gs() && !reduce) gs().fromTo('#fd', { scale: 1.8 }, { scale: 1, duration: 0.4, ease: 'back.out(3)' }); if (found === 7) finish(true); } } else g.hold = Math.max(0, g.hold - dt); }
+    if (run && !g.on) { if (d < 40) { g.hold += dt; if (g.hold > 0.45) { g.on = true; found++; hud(); if (gs() && !reduce) gs().fromTo('#fd', { scale: 1.8 }, { scale: 1, duration: 0.4, ease: 'back.out(3)' }); if (found === 7) finish(true); else SND.found(); } } else g.hold = Math.max(0, g.hold - dt); }
     const vis = g.on ? 1 : Math.max(0, 1 - d / (r * 0.85)) * 0.55;
     glyph(x, g.t, g.x, g.y, g.s, g.on ? LAMP : GLOW, vis, g.on ? 3.4 : 2.4);
     if (!g.on && g.hold > 0) { x.strokeStyle = LAMP; x.lineWidth = 3; x.globalAlpha = 0.9; x.beginPath(); x.arc(g.x, g.y, 30, -1.57, -1.57 + 6.28 * (g.hold / 0.45)); x.stroke(); x.globalAlpha = 1; }
   });
+  if (run) {
+    let near = 1e9, prog = 0;
+    items.forEach((g) => { if (g.on) return; near = Math.min(near, Math.hypot(g.x - lx, g.y - ly)); if (g.hold > prog) prog = g.hold; });
+    SND.hold(prog / 0.45);
+    pulse -= dt;
+    if (near < 280 && pulse <= 0) { const k = 1 - near / 280; SND.ping(k); pulse = 0.2 + (1 - k) * 0.9; }
+  }
   darkness(hunt, lx, ly, r); lamp(x, lx, ly);
 };
 
@@ -154,6 +248,7 @@ CR.forEach((c, i) => {
   const b = document.createElement('button'); b.type = 'button'; b.className = 'crit'; b.setAttribute('aria-pressed', 'false');
   b.innerHTML = '<svg viewBox="0 0 120 80" aria-hidden="true">' + c.svg + '</svg>' + c.n;
   b.onclick = () => {
+    SND.region(i);
     [...box.children].forEach((x) => x.setAttribute('aria-pressed', x === b));
     $('#nn').textContent = c.n; $('#nd').textContent = c.d;
     if (gs() && !reduce) gs().fromTo('#note', { y: 10, opacity: 0.4 }, { y: 0, opacity: 1, duration: 0.3 });
