@@ -50,3 +50,9 @@ footer{padding:28px 0;color:var(--mut);font-size:14px;border-top:1px solid #1d2a
 
 .snd{display:inline-flex;align-items:center;gap:7px;background:transparent;border:1px solid #2f4252;color:var(--bone);border-radius:999px;padding:6px 14px 6px 10px;font:700 14px Karla;cursor:pointer}
 .snd svg{width:20px;height:20px}.snd:hover{border-color:var(--glow)}.snd .x{display:none}.snd.off{color:var(--mut)}.snd.off .w{display:none}.snd.off .x{display:block}
+.logo,nav .cta{white-space:nowrap}
+@media(max-width:640px){
+.bar{gap:10px}.logo{font-size:24px}nav{gap:8px}
+.snd{padding:0;width:38px;height:38px;justify-content:center}.snd span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.snd svg{width:20px;height:20px}
+nav .cta{padding:8px 13px;font-size:14px}
+}
