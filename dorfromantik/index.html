@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tile by tile | Dorfromantik fan concept</title>
+<meta name="description" content="Unofficial fan concept for Dorfromantik on Steam. Place hexagonal tiles and grow a village landscape.">
+<meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=1">
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script defer src="app.js?v=1"></script>
+</head><body>
+<div class="ban"><span class="bl">Unofficial fan concept. Not made by or connected to Toukana Interactive. All artwork here is original and contains nothing from the game.</span><span class="bs">Unofficial fan concept. Not connected to Toukana Interactive.</span></div>
+<header class="top"><div class="wrap bar">
+<a class="logo" href="#"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2l12 7v14l-12 7-12-7V9z" fill="#2E6B47"/><path d="M16 2l12 7-12 7z" fill="#9CCB6E"/><path d="M4 9l12 7v14L4 23z" fill="#E7B84A"/></svg><b>Tile by tile</b><span>fan concept</span></a>
+<nav><a class="nl" href="#turn">How it plays</a><a class="nl" href="#quests">Quests</a><a class="nl" href="#modes">Modes</a>
+<button class="snd" id="snd" type="button" aria-pressed="true" aria-label="Sound on. Turn off"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="w" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="x" d="M16 9l5 6M21 9l-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Sound</span></button>
+<a class="cta" href="https://store.steampowered.com/app/1455840/Dorfromantik/" rel="noopener">Get it on Steam</a></nav></div></header>
+
+<main>
+<section class="hero"><div class="wrap hg">
+<div class="ht">
+<h1>Place a tile. Grow a village.</h1>
+<p class="sub">Dorfromantik is a relaxing puzzle and building game. Each turn you draw one hexagonal tile, turn it to fit and place it. Forests, villages, fields and water grow into a landscape of your own.</p>
+<div class="btns"><a class="btn" href="https://store.steampowered.com/app/1455840/Dorfromantik/" rel="noopener">Get Dorfromantik</a><a class="btn ghost" href="#turn">See how a turn goes</a></div>
+<p class="hint">The board on this page is a small toy. Fifteen tiles, one score. Reach 22 for an idyllic village.</p>
+</div>
+<div class="bd">
+<div class="board"><canvas id="c-board" tabindex="0" aria-label="Tile board. Press arrow keys to pick a free slot, R to turn the tile, Enter to place it."></canvas></div>
+<div class="hud">
+<button class="nx" id="nx" type="button" aria-label="Turn the tile"><canvas id="c-next" width="132" height="132"></canvas></button>
+<div class="stats"><span>Tiles left <b id="left">15</b></span><span>Score <b id="score">0</b></span></div>
+<button class="btn sm" id="rot" type="button">Turn tile</button>
+</div>
+<p class="how" id="how">Tap a free slot to see the points, tap again to place. Press R to turn.</p>
+<div class="res" id="res" hidden><h3 id="rt"></h3><p id="rp"></p><button class="btn sm" id="again" type="button">New stack</button></div>
+</div>
+</div></section>
+
+<section class="sec" id="turn"><div class="wrap two">
+<div class="sl"><h2>One tile at a time</h2><p class="lead">Every stack is generated fresh, so no two sessions go the same way. A turn takes a few seconds and the rules are all in the landscape.</p></div>
+<ol class="steps">
+<li><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 8l18 10v20L32 48 14 38V18z" fill="#cfe3c4"/><path d="M32 14l18 10v20L32 54 14 44V24z" fill="#9CCB6E"/><path d="M32 20l18 10v20L32 60 14 50V30z" fill="#2E6B47"/></svg><div><h3>Draw the top tile</h3><p>You start with a stack of procedurally generated tiles. The next one is always the one on top.</p></div></li>
+<li><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 14l15 8.5v17L32 48 17 39.5v-17z" fill="#55A7CF"/><path d="M32 14l15 8.5L32 31z" fill="#E7B84A"/><path d="M12 32a20 20 0 0 1 34-14" fill="none" stroke="#16302B" stroke-width="3" stroke-linecap="round"/><path d="M47 10v10H37" fill="none" stroke="#16302B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><div><h3>Turn it to fit</h3><p>Rotate the tile until its edges suit the ones around it. Forests, villages and water bodies join up into groups.</p></div></li>
+<li><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 30l16 9v18L32 66 16 57V39z" fill="none" stroke="#2F7A4B" stroke-width="3" stroke-dasharray="4 5" transform="translate(0 -14)"/><path d="M32 6l13 7.5v15L32 36l-13-7.5v-15z" fill="#E7B84A"/><path d="M32 40v8m-5-4l5 5 5-5" fill="none" stroke="#16302B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><div><h3>Place it in a free slot</h3><p>The better the tile fits its neighbours, the more points it earns.</p></div></li>
+<li><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 8l20 11.5v23L32 54 12 42.5v-23z" fill="#cfe3c4"/><path d="M26 40V20l16 6-16 6" fill="#C9503C" stroke="#16302B" stroke-width="2.5" stroke-linejoin="round"/></svg><div><h3>Finish quests for more tiles</h3><p>Some tiles carry a special object that asks for something. Do it and the stack grows.</p></div></li>
+<li><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 12l18 10.5v21L32 54 14 43.5v-21z" fill="none" stroke="#2F7A4B" stroke-width="3"/><path d="M24 32l6 6 11-12" fill="none" stroke="#2F7A4B" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg><div><h3>The last tile ends the game</h3><p>When the stack runs out, your landscape is done and the high score is yours to beat.</p></div></li>
+</ol></div></section>
+
+<section class="sec dk" id="quests"><div class="wrap">
+<h2>Tiles can ask for things</h2>
+<p class="lead">Objects on the board hand out long-term tasks. Complete them and you earn more tiles to keep building, and new tiles and biomes unlock.</p>
+<ul class="qs">
+<li><b class="big">6</b><div><h3>Grain fields</h3><p>A windmill wants to border six of them.</p></div><svg viewBox="0 0 90 60" aria-hidden="true"><g fill="none" stroke="#E7B84A" stroke-width="4" stroke-linecap="round"><path d="M8 50c12-6 22-6 34 0M8 38c12-6 22-6 34 0M8 26c12-6 22-6 34 0M48 50c12-6 22-6 34 0M48 38c12-6 22-6 34 0M48 26c12-6 22-6 34 0"/></g></svg></li>
+<li><b class="big">10</b><div><h3>Tracks</h3><p>A locomotive wants to connect to ten of them.</p></div><svg viewBox="0 0 90 60" aria-hidden="true"><g stroke="#ece6d3" stroke-width="3" stroke-linecap="round"><path d="M6 20h78M6 40h78"/></g><g stroke="#a8b8b0" stroke-width="4" stroke-linecap="round"><path d="M16 14v32M30 14v32M44 14v32M58 14v32M72 14v32"/></g></svg></li>
+<li><b class="big">50</b><div><h3>Trees</h3><p>A deer wants a forest with at least fifty.</p></div><svg viewBox="0 0 90 60" aria-hidden="true"><g fill="#6FBF86"><circle cx="14" cy="38" r="9"/><circle cx="32" cy="26" r="10"/><circle cx="52" cy="38" r="9"/><circle cx="70" cy="26" r="10"/><circle cx="42" cy="50" r="7"/></g></svg></li>
+</ul></div></section>
+
+<section class="sec" id="modes"><div class="wrap two">
+<div class="sl"><h2>Five ways to play</h2><p class="lead">Pick the pace you want. Single player, no combat, no trading and no resource management. The only goal is a better village.</p></div>
+<div class="md"><div class="tabs" role="tablist" aria-label="Game modes" id="tabs"></div>
+<div class="pan" id="pan" role="tabpanel" aria-live="polite"><h3 id="mn"></h3><p id="mp"></p></div></div>
+</div></section>
+
+<section class="end"><div class="wrap">
+<h2>Start with one tile.</h2>
+<p>Dorfromantik is made by Toukana Interactive, a Berlin studio founded by four game design students. It has an interface in 22 languages, a hand-painted board game look, and, when this page was written, an Overwhelmingly Positive rating from English reviews on Steam, 96% of 15,862.</p>
+<div class="btns"><a class="btn" href="https://store.steampowered.com/app/1455840/Dorfromantik/" rel="noopener">Get Dorfromantik on Steam</a></div>
+</div></section>
+</main>
+<footer><div class="wrap"><p>An unofficial fan concept page. Dorfromantik and its artwork belong to Toukana Interactive. This page uses none of their artwork or music and is not endorsed by them. Details are taken from the game's public Steam page.</p></div></footer>
+</body></html>
